@@ -3,8 +3,12 @@ let engine;
 function loadEngine() {
   engine ??= (async () => {
     importScripts('https://docs.opencv.org/4.12.0/opencv.js');
-    if (typeof cv === 'function') return cv();
-    return await cv;
+    const module = typeof cv === 'function' ? cv() : cv;
+    // This build's thenable resolves with itself. Wrap it to avoid recursive assimilation.
+    return new Promise((resolve, reject) => {
+      if (typeof module.then === 'function') module.then(api => resolve({ api }), reject);
+      else resolve({ api: module });
+    });
   })();
   return engine;
 }
@@ -76,7 +80,7 @@ function measureFill(gray, x, y) {
 self.onmessage = async ({ data: { id, image, sheet } }) => {
   const mats = [];
   try {
-    const cv = await loadEngine();
+    const { api: cv } = await loadEngine();
     const keep = m => (mats.push(m), m);
     const mat = (...args) => keep(args.length ? cv.matFromArray(...args) : new cv.Mat());
     const input = keep(cv.matFromImageData(image));

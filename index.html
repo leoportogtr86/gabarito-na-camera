@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Corrija cartões-resposta de múltipla escolha usando uma foto, sem enviar dados.">
+<title>Gabarito na Câmera</title>
+<link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="./style.css">
+<script src="./src/app.mjs" type="module"></script>
+</head>
+<body>
+<header class="top"><div class="bar"><a href="./" class="brand"><img src="./icon.svg" alt="" width="27" height="27">Gabarito na Câmera</a><span class="local"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>Fotos só neste aparelho</span></div></header>
+<main>
+<div class="intro"><h1>Corrija provas pela câmera</h1><p>Leia o cartão de respostas, informe o gabarito e confira a correção.</p></div>
+<div class="columns">
+<section class="panel" aria-labelledby="read-title">
+<h2 id="read-title">1. Ler cartão</h2><p>Fotografe o modelo A4 com os quatro cantos visíveis.</p>
+<div class="drop" id="drop">
+<svg width="74" height="100" viewBox="0 0 74 100" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 3h40l19 19v71a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Z"/><path d="M49 3v19h19"/><circle cx="52" cy="36" r="4"/><circle cx="52" cy="48" r="4"/><circle cx="52" cy="60" r="4"/><circle cx="52" cy="72" r="4"/><circle cx="52" cy="84" r="4"/><text x="22" y="39" font-size="9" fill="currentColor" stroke="none" font-weight="bold">A<tspan x="22" dy="12">B</tspan><tspan x="22" dy="12">C</tspan><tspan x="22" dy="12">D</tspan><tspan x="22" dy="12">E</tspan></text></svg>
+<strong>Escolha a foto do cartão de respostas</strong>
+<button id="upload" class="primary" type="button">Escolher foto</button>
+<input id="file" type="file" accept="image/*" hidden>
+<input id="camera" type="file" accept="image/*" capture="environment" hidden>
+</div>
+<div class="buttons"><button id="take" type="button">Tirar foto</button><button id="example" type="button">Usar exemplo</button><button id="print" type="button">↓ Baixar cartão A4</button></div>
+<p id="status" class="status" role="status"></p></section>
+<section class="panel" aria-labelledby="key-title">
+<div class="panel-head"><h2 id="key-title">2. Gabarito oficial</h2><button id="key-example" type="button" class="link">Preencher exemplo</button></div>
+<p>Informe a resposta de cada questão ou marque como anulada.</p>
+<div id="key" class="key-grid"></div>
+</section></div>
+<section class="panel review" aria-labelledby="review-title">
+<h2 id="review-title">3. Revisar e calcular</h2><p>Confira a leitura antes de usar a nota. Cada questão vale 0,5; anuladas pontuam para todos.</p>
+<div class="metrics" aria-live="polite"><div>Acertos<strong id="correct">—</strong></div><div>Para revisar<strong id="pending">—</strong></div><div>Nota<strong id="grade">—</strong></div></div>
+<div id="review" hidden><div class="results"><figure><canvas id="preview" aria-label="Cartão alinhado com as marcas identificadas"></canvas><figcaption>Cartão alinhado. Contornos laranja indicam dúvida; azul indica leitura ou revisão.</figcaption></figure><div><p id="guidance" class="status"></p><div id="answers" class="answers"></div><div class="buttons"><button type="button" id="export" class="primary" disabled>Exportar CSV</button><button type="button" id="clear">Limpar foto</button></div></div></div></div>
+</section>
+<footer>Modelo A4 v1 · 20 questões · Leitura e correção no navegador</footer>
+</main></body></html>

@@ -57,20 +57,38 @@ function findOrientation(cv, gray, corners, sheet, mat) {
     const transform = cv.getPerspectiveTransform(src, dst);
     try {
       cv.warpPerspective(gray, result, transform, new cv.Size(sheet.width, sheet.height), cv.INTER_LINEAR, cv.BORDER_CONSTANT, new cv.Scalar(255));
-      const signature = sheet.orientation.every(([x, y]) => meanPatch(result,x,y,3) + 45 < meanPatch(result,x,y+15,3));
-      if (signature) return result;
+      const dotted = ([x, y]) => meanPatch(result, x, y, 2) + 48 < meanPatch(result, x, y + 13, 2);
+      const orientationMark = ([x, y]) => {
+        if (dotted([x, y])) return true;
+        // Older PDFs drew these two orientation dots as rings.
+        let ink = 0;
+        for (let i = 0; i < 12; i++) {
+          const angle = i * Math.PI / 6;
+          const dx = Math.round(5.7 * Math.cos(angle)), dy = Math.round(5.7 * Math.sin(angle));
+          ink += result.data[(y + dy) * result.cols + x + dx];
+        }
+        return ink / 12 + 48 < meanPatch(result, x, y + 13, 2);
+      };
+      if (!sheet.orientation.every(orientationMark)) continue;
+      if (sheet.code.some((point, i) => dotted(point) !== sheet.flags[i])) {
+        throw new Error('A quantidade do cartão não combina com a escolhida no app. Confira o número impresso e selecione a mesma quantidade.');
+      }
+      return result;
     } finally { transform.delete(); }
   }
   throw new Error('Não reconheci o modelo. Use o cartão A4 deste app, sem cobrir as marcas.');
 }
 
-function measureFill(gray, x, y) {
-  const reference = [meanPatch(gray,x-19,y,3), meanPatch(gray,x+19,y,3), meanPatch(gray,x,y-19,3), meanPatch(gray,x,y+19,3)];
+function measureFill(gray, x, y, radius) {
+  const offset = Math.ceil(radius) + (radius >= 14 ? 5 : 3);
+  const patch = radius >= 14 ? 3 : radius >= 11 ? 2 : 1;
+  const inner = Math.round(radius * .64);
+  const reference = [[x-offset,y], [x+offset,y], [x,y-offset], [x,y+offset]].map(([px, py]) => meanPatch(gray, px, py, patch));
   const background = Math.max(...reference);
   const threshold = background - Math.max(24, background * .15);
   let dark = 0, total = 0;
-  for (let dy = -9; dy <= 9; dy++) for (let dx = -9; dx <= 9; dx++) {
-    if (dx*dx + dy*dy > 81) continue;
+  for (let dy = -inner; dy <= inner; dy++) for (let dx = -inner; dx <= inner; dx++) {
+    if (dx*dx + dy*dy > inner*inner) continue;
     total++;
     if (gray.data[(y+dy)*gray.cols+x+dx] < threshold) dark++;
   }
@@ -88,7 +106,7 @@ self.onmessage = async ({ data: { id, image, sheet } }) => {
     cv.cvtColor(input, gray, cv.COLOR_RGBA2GRAY);
     const corners = findCorners(cv, gray, mat(), mat);
     const aligned = findOrientation(cv, gray, corners, sheet, mat);
-    const fills = sheet.bubbles.map(row => row.map(([x,y]) => measureFill(aligned,x,y)));
+    const fills = sheet.bubbles.map(row => row.map(([x,y]) => measureFill(aligned, x, y, sheet.radius)));
     const rgba = mat();
     cv.cvtColor(aligned, rgba, cv.COLOR_GRAY2RGBA);
     const pixels = new Uint8ClampedArray(rgba.data);

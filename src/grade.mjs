@@ -1,4 +1,4 @@
-import { COUNT, OPTIONS } from './layout.mjs';
+import { isQuestionCount, OPTIONS } from './layout.mjs';
 
 export function interpret(fills) {
   const accepted = OPTIONS.filter((_, i) => fills[i] >= .48);
@@ -10,7 +10,7 @@ export function interpret(fills) {
 }
 
 export function grade(key, answers) {
-  if (key.length !== COUNT || answers.length !== COUNT) throw new Error('Cartão incompatível.');
+  if (!isQuestionCount(key.length) || answers.length !== key.length) throw new Error('Cartão incompatível.');
   const missing = key.filter(value => !OPTIONS.includes(value) && value !== '*').length;
   let hits = 0, pending = 0, annulled = 0;
   key.forEach((expected, i) => {
@@ -18,14 +18,15 @@ export function grade(key, answers) {
     if (!answers[i]) pending++;
     else if (expected && expected === answers[i]) hits++;
   });
-  return { hits, pending, missing, annulled, grade: missing || pending ? null : (hits + annulled) / 2 };
+  return { hits, pending, missing, annulled, grade: missing || pending ? null : (hits + annulled) * 10 / key.length };
 }
 
 export function csv(key, answers) {
   if (grade(key, answers).grade === null) throw new Error('Correção incompleta.');
+  const weight = (10 / key.length).toLocaleString('pt-BR', { maximumFractionDigits: 8 });
   const rows = key.map((expected, i) => [
     i + 1, expected === '*' ? 'Anulada' : expected, answers[i] === '-' ? 'Em branco' : answers[i],
-    expected === '*' || expected === answers[i] ? '0,5' : '0'
+    expected === '*' || expected === answers[i] ? weight : '0'
   ].join(';'));
   return '\uFEFFQuestão;Gabarito;Resposta;Pontos\r\n' + rows.join('\r\n') + '\r\n';
 }

@@ -27,3 +27,16 @@ test('cada questão tem cinco centros distintos dentro do A4', () => {
   assert.equal(new Set(SHEET.bubbles.flat().map(p => p.join(':'))).size, 100);
   assert.ok(SHEET.bubbles.flat().every(([x,y]) => x > 47 && x < 793 && y > 47 && y < 1141));
 });
+
+test('a nota e a exportação usam a quantidade selecionada', () => {
+  for (const count of [10, 37, 50, 51, 100]) {
+    const key = Array(count).fill('A');
+    assert.equal(grade(key, key).grade, 10);
+    assert.equal(grade(key, Array(count).fill('B')).grade, 0);
+    const answers = key.map((_, i) => i === 0 ? 'A' : 'B');
+    assert.equal(grade(key, answers).grade, 10 / count);
+    assert.equal(csv(key, answers).trim().split('\r\n').length, count + 1);
+  }
+  assert.throws(() => grade(Array(9).fill('A'), Array(9).fill('A')));
+  assert.throws(() => grade(Array(10).fill('A'), Array(11).fill('A')));
+});

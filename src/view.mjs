@@ -1,10 +1,11 @@
-import { COUNT, OPTIONS, SHEET } from './layout.mjs';
+import { OPTIONS } from './layout.mjs';
 
 export const $ = id => document.getElementById(id);
 const option = (value, text) => new Option(text, value);
 
-export function buildKey(onChange) {
-  return Array.from({ length: COUNT }, (_, i) => {
+export function buildKey(count, onChange) {
+  $('key').replaceChildren();
+  return Array.from({ length: count }, (_, i) => {
     const label = document.createElement('label');
     label.append(String(i + 1) + '.');
     const select = document.createElement('select');
@@ -35,19 +36,19 @@ export function buildReview(readings, onChange) {
   });
 }
 
-export function drawPreview(image, readings, answers) {
+export function drawPreview(image, readings, answers, sheet) {
   const canvas = $('preview');
-  canvas.width = SHEET.width;
-  canvas.height = SHEET.height;
+  canvas.width = sheet.width;
+  canvas.height = sheet.height;
   const ctx = canvas.getContext('2d');
   ctx.putImageData(image, 0, 0);
-  ctx.lineWidth = 4;
-  SHEET.bubbles.forEach((row, i) => {
+  ctx.lineWidth = sheet.radius > 12 ? 4 : 2.5;
+  sheet.bubbles.forEach((row, i) => {
     const values = answers[i] ? [answers[i]] : readings[i].candidates;
     ctx.strokeStyle = answers[i] ? '#3e32bb' : '#dc6a08';
     row.forEach(([x, y], j) => {
       if (!values.includes(OPTIONS[j])) return;
-      ctx.beginPath(); ctx.arc(x, y, SHEET.radius + 6, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, sheet.radius + (sheet.radius > 12 ? 6 : 3), 0, Math.PI * 2); ctx.stroke();
     });
   });
 }

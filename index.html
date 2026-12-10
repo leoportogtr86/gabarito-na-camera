@@ -13,6 +13,13 @@
 <header class="top"><div class="bar"><a href="./" class="brand"><img src="./icon.svg" alt="" width="27" height="27">Gabarito na Câmera</a><span class="local"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>Fotos só neste aparelho</span></div></header>
 <main>
 <div class="intro"><h1>Corrija provas pela câmera</h1><p>Leia o cartão de respostas, informe o gabarito e confira a correção.</p></div>
+<form id="setup" class="panel setup">
+<div><h2>Quantidade de questões</h2><p id="setup-help">Escolha de 10 a 100. Aplicar outra quantidade limpa a foto e o gabarito atual.</p></div>
+<div class="setup-controls"><label class="sr-only" for="count">Quantidade de questões</label>
+<input id="count" name="count" type="number" min="10" max="100" step="1" value="20" required aria-describedby="setup-help">
+<button type="submit" class="primary">Aplicar</button></div>
+<p class="setup-status" id="active-count" role="status">Modelo ativo: 20 questões</p>
+</form>
 <div class="columns">
 <section class="panel" aria-labelledby="read-title">
 <h2 id="read-title">1. Ler cartão</h2><p>Fotografe o modelo A4 com os quatro cantos visíveis.</p>
@@ -31,9 +38,9 @@
 <div id="key" class="key-grid"></div>
 </section></div>
 <section class="panel review" aria-labelledby="review-title">
-<h2 id="review-title">3. Revisar e calcular</h2><p>Confira a leitura antes de usar a nota. Cada questão vale 0,5; anuladas pontuam para todos.</p>
+<h2 id="review-title">3. Revisar e calcular</h2><p>Confira a leitura antes de usar a nota. As questões têm o mesmo peso e a nota vai de 0 a 10. Anuladas pontuam para todos.</p>
 <div class="metrics" aria-live="polite"><div>Acertos<strong id="correct">—</strong></div><div>Para revisar<strong id="pending">—</strong></div><div>Nota<strong id="grade">—</strong></div></div>
 <div id="review" hidden><div class="results"><figure><canvas id="preview" aria-label="Cartão alinhado com as marcas identificadas"></canvas><figcaption>Cartão alinhado. Contornos laranja indicam dúvida; azul indica leitura ou revisão.</figcaption></figure><div><p id="guidance" class="status"></p><div id="answers" class="answers"></div><div class="buttons"><button type="button" id="export" class="primary" disabled>Exportar CSV</button><button type="button" id="clear">Limpar foto</button></div></div></div></div>
 </section>
-<footer>Modelo A4 v1 · 20 questões · Leitura e correção no navegador</footer>
+<footer>Modelos A4 de 10 a 100 questões · Leitura e correção no navegador</footer>
 </main></body></html>

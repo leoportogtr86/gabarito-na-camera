@@ -31,7 +31,7 @@ export class Scanner {
     this.#worker = null;
   }
 
-  scan(image) {
+  scan(image, sheet = SHEET) {
     if (this.#cancel) this.stop();
     const worker = this.#worker ??= new Worker(new URL('./omr-worker.js', import.meta.url));
     return new Promise((resolve, reject) => {
@@ -53,7 +53,7 @@ export class Scanner {
         if (data.error) finish(new Error(data.error));
         else finish(null, data);
       };
-      worker.postMessage({ image, sheet: SHEET }, [image.data.buffer]);
+      worker.postMessage({ image, sheet }, [image.data.buffer]);
     });
   }
 }
